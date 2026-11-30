@@ -1,36 +1,17 @@
 name: build
-on: [push, workflow_dispatch]
+on: [push, pull_request]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Isi repo
-        run: find . -maxdepth 3 -not -path './.git*' | sort
-
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
           java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.10"
-
-      - name: Build
-        run: |
-          F=$(find . -name settings.gradle -not -path './.git/*' | head -n1)
-          if [ -z "$F" ]; then
-            echo "settings.gradle TIDAK ADA di repo. Upload isi folder PocongHorror (bukan zip)."
-            exit 1
-          fi
-          DIR=$(dirname "$F")
-          echo "Proyek ditemukan di: $DIR"
-          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
-          cd "$DIR" && gradle build
-
+          distribution: temurin
+      - run: chmod +x gradlew
+      - run: ./gradlew build
       - uses: actions/upload-artifact@v4
         with:
-          name: pocong-horror-jar
-          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          name: warkop-jar
+          path: build/libs/*.jar
